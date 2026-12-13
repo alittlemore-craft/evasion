@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "smoke_screens:item/signal_rocket",
+    "layer1": "smoke_screens:item/signal_rocket_band"
+  }
+}

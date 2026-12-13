@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [5, 5, 13],
+      "to": [11, 6, 15.5],
+      "faces": {
+        "south": {"texture": "#rear"},
+        "up": {"texture": "#trim", "uv": [8, 8, 12, 12]},
+        "down": {"texture": "#trim", "uv": [0, 8, 4, 12]},
+        "east": {"texture": "#trim", "uv": [4, 8, 8, 12]},
+        "west": {"texture": "#trim", "uv": [4, 8, 8, 12]}
+      }
+    },
+    {
+      "from": [5, 10, 13],
+      "to": [11, 11, 15.5],
+      "faces": {
+        "south": {"texture": "#rear"},
+        "up": {"texture": "#trim", "uv": [8, 8, 12, 12]},
+        "down": {"texture": "#trim", "uv": [0, 8, 4, 12]},
+        "east": {"texture": "#trim", "uv": [4, 8, 8, 12]},
+        "west": {"texture": "#trim", "uv": [4, 8, 8, 12]}
+      }
+    },
+    {
+      "from": [5, 6, 13],
+      "to": [6, 10, 15.5],
+      "faces": {
+        "south": {"texture": "#rear"},
+        "up": {"texture": "#trim", "uv": [8, 8, 12, 12]},
+        "down": {"texture": "#trim", "uv": [0, 8, 4, 12]},
+        "east": {"texture": "#trim", "uv": [4, 8, 8, 12]},
+        "west": {"texture": "#trim", "uv": [4, 8, 8, 12]}
+      }
+    },
+    {
+      "from": [10, 6, 13],
+      "to": [11, 10, 15.5],
+      "faces": {
+        "south": {"texture": "#rear"},
+        "up": {"texture": "#trim", "uv": [8, 8, 12, 12]},
+        "down": {"texture": "#trim", "uv": [0, 8, 4, 12]},
+        "east": {"texture": "#trim", "uv": [4, 8, 8, 12]},
+        "west": {"texture": "#trim", "uv": [4, 8, 8, 12]}
+      }
+    }
+  ]
+}

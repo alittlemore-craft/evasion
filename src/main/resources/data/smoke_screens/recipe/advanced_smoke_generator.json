@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "smoke_screens:smoke_generator_upgrade",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "CGC",
+    " P "
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "G": {
+      "item": "smoke_screens:smoke_generator"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "smoke_screens:advanced_smoke_generator"
+  }
+}

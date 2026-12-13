@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "smoke_screens:models/item/volume/smoke_disperser.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "smoke_screens:item/thrown_materials"
+  }
+}

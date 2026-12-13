@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {"layer0": "smoke_screens:item/loaded_smoke_crossbow"}
+}
