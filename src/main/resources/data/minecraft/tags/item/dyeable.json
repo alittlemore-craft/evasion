@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "smoke_screens:signal_rocket"
+    "smoke_screens:signal_rocket",
+    "smoke_screens:smoke_bomb"
   ]
 }

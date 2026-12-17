@@ -13,6 +13,9 @@ Break line of sight and cover a retreat with smoke.
   center arrow carries the smoke charge. Crouch and use a loaded smoke
   crossbow to unload it. Throw a **Smoke Bomb** at your feet
   or launch it from a dispenser. A **Smoke Cartridge** deploys at the outlet.
+- A **Smoke Bomb** of any variant takes one or more dyes in the crafting grid.
+  Dye blends with the previous color. A water cauldron washes one item per
+  water level and keeps its other properties.
 - Find a **Slipstep Phial** in stronghold, ancient city or trial chamber chests.
   Use it on the ground to dodge up to ten blocks, or crouch to dodge backward.
   The dodge follows one-block rises and drops. A successful dodge leaves smoke
@@ -29,6 +32,10 @@ Break line of sight and cover a retreat with smoke.
   on a larger screen that lasts 60 seconds per section. With Create
   Big Cannons 5.11.7, craft the smoke shell with two smoke charges to deploy the
   same tactical smoke.
+- With Create Big Cannons 5.11.7, the **Small Smoke Round** creates a neutral
+  cloud on first contact with a block or entity. It lasts four seconds and
+  has a 2.5-block radius. The effect deals no damage, causes no explosion
+  and leaves blocks intact. The crafting grid recipe yields four.
 - Throw a **Smoke Disperser** into a cloud or burst a Wind Charge nearby to
   make the smoke briefly translucent. A fresh cloud can cover the area again.
 - Dense smoke interrupts sight. Hostile mobs can keep following their last
@@ -47,6 +54,20 @@ equipment IDs carry over to Evasion. Replace the old JAR when updating.
 [Player guide](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/) · [Руководство](https://alittlemore-craft.github.io/docs/ru/mods/smoke-screens/) · [Integration](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/integrations/)
 
 [Changelog](CHANGELOG.md)
+
+## Small clouds for integrations
+
+Call `io.github.alittlemorecraft.smoke_screens.SmokeArrows.createSmallCloud(ServerLevel level, Vec3 center)`
+on the server thread with a position in world coordinates. The method creates
+a neutral cloud with a 2.5-block radius. It lasts 80 game ticks, syncs to
+nearby players and disperses like ordinary smoke.
+
+Clouds from Small Smoke Rounds and direct API calls share the same limit.
+If any small cloud within 2.5 blocks in the same dimension was created or
+renewed less than 20 ticks ago, the call returns `false`. The boundary counts. Otherwise the
+call renews the nearest small cloud in range or creates one and returns
+`true`. Renewal resets the remaining time to 80 ticks, keeping the same ID,
+position, density and dispersal state. An unloaded level returns `false`.
 
 ## Credits
 

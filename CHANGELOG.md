@@ -2,6 +2,13 @@
 
 [Русский](CHANGELOG.ru.md)
 
+## 0.1.0.alpha.5
+
+- Smoke Bombs now take one or more dyes in the crafting grid. New dyes blend with the existing cloud color.
+- A water cauldron removes the color from one item per water level. Undyed items use no water.
+- With Create Big Cannons, a new crafting grid recipe yields four Small Smoke Rounds. First contact with a block or entity creates four seconds of smoke without damage, explosions or block changes.
+- Integrations can call `SmokeArrows.createSmallCloud` on the server for a neutral cloud with a 2.5-block radius. Calls in range can renew it to 80 ticks once every 20 ticks, preserving its position, density and dispersal.
+
 ## 0.1.0.alpha.4
 
 - Renamed Smoke Screens to Evasion and retained its existing game IDs.

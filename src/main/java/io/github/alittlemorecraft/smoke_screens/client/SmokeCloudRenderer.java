@@ -246,6 +246,7 @@ public final class SmokeCloudRenderer {
             thinning,
             cloud.isSignal(),
             cloud.signalColor(),
+            cloud.tint(),
             cloud.trailId(),
             cloud.start(),
             cloud.thinnedAt(),
@@ -539,7 +540,8 @@ public final class SmokeCloudRenderer {
       float crossSection = (float) (radius * Math.sqrt(1.0 - along * along));
       var across = new Vector3f(right).mul(crossSection);
       var vertical = new Vector3f(up).mul(crossSection);
-      int color = shade(163.0F + 6.0F * (float) Math.sin(along * 4.0 + cloud.age() * 0.022));
+      int color =
+          shade(163.0F + 6.0F * (float) Math.sin(along * 4.0 + cloud.age() * 0.022), cloud.tint());
       color = (alpha << 24) | (color & 0x00ffffff);
       // Fog uses a negative UV band for its slice number and in-plane coordinates.
       float left = -1.25F - sheet;
@@ -598,7 +600,9 @@ public final class SmokeCloudRenderer {
           up,
           puff.radius() * cloud.plumeScale(),
           roll,
-          cloud.signal() ? signalShade(cloud.signalColor(), puff.gray()) : shade(puff.gray()),
+          cloud.signal()
+              ? signalShade(cloud.signalColor(), puff.gray())
+              : shade(puff.gray(), cloud.tint()),
           u,
           v,
           light,
@@ -826,6 +830,21 @@ public final class SmokeCloudRenderer {
     return 0xff000000 | ((gray + 7) << 16) | ((gray + 4) << 8) | gray;
   }
 
+  private static int shade(float value, int tint) {
+    if (tint == -1) return shade(value);
+    int gray = Math.clamp(Math.round(value), 0, 247);
+    return 0xff000000
+        | tintChannel(gray, tint >>> 16) << 16
+        | tintChannel(gray, tint >>> 8) << 8
+        | tintChannel(gray, tint);
+  }
+
+  // Preserve the cloud's own shading and leave a smoky gray floor even with black dye.
+  private static int tintChannel(int gray, int channel) {
+    float dye = (channel & 255) / 255.0F;
+    return Math.min(255, Math.round(gray * (0.56F + 0.74F * dye * dye)));
+  }
+
   private static int signalShade(int rgb, int gray) {
     float brightness = gray / 210.0F;
     int red = Math.clamp(Math.round((rgb >> 16 & 255) * brightness), 12, 255);
@@ -915,6 +934,7 @@ public final class SmokeCloudRenderer {
       float thinning,
       boolean signal,
       int signalColor,
+      int tint,
       long trailId,
       long start,
       long thinnedAt,

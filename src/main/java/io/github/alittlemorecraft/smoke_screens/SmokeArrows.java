@@ -1,5 +1,7 @@
 package io.github.alittlemorecraft.smoke_screens;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -66,7 +69,11 @@ public final class SmokeArrows {
   private static final double DISPERSER_REACH = 1.5;
   private static final int TACTICAL_SMOKE = -1;
   public static final double RADIUS = 2.5;
+  private static final int SMALL_DURATION = 80;
+  private static final int SMALL_COOLDOWN = 20;
   private static final Map<ServerLevel, List<Cloud>> CLOUDS = new WeakHashMap<>();
+  // Ordinary clouds may have the same radius and duration. Only API clouds can be renewed.
+  private static final Map<ServerLevel, LongSet> SMALL_IDS = new WeakHashMap<>();
   private static long nextCloudId;
   private static long nextTrailId;
 
@@ -82,7 +89,37 @@ public final class SmokeArrows {
       long thinnedUntil,
       float thinningFrom,
       int signalColor,
-      long trailId) {
+      long trailId,
+      int tint) {
+
+    public Cloud(
+        ResourceLocation dimension,
+        long id,
+        Vec3 center,
+        Vec3 exhaust,
+        float radius,
+        long start,
+        long end,
+        long thinnedAt,
+        long thinnedUntil,
+        float thinningFrom,
+        int signalColor,
+        long trailId) {
+      this(
+          dimension,
+          id,
+          center,
+          exhaust,
+          radius,
+          start,
+          end,
+          thinnedAt,
+          thinnedUntil,
+          thinningFrom,
+          signalColor,
+          trailId,
+          SmokeDye.NONE);
+    }
 
     public boolean isThinned(long now) {
       return thinnedUntil > now;
@@ -160,7 +197,8 @@ public final class SmokeArrows {
           until,
           refresh ? thinningFrom : thinning(now),
           signalColor,
-          trailId);
+          trailId,
+          tint);
     }
 
     private Cloud withEnd(long nextEnd) {
@@ -176,7 +214,8 @@ public final class SmokeArrows {
           thinnedUntil,
           thinningFrom,
           signalColor,
-          trailId);
+          trailId,
+          tint);
     }
   }
 
@@ -189,6 +228,7 @@ public final class SmokeArrows {
     NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SmokeArrows::impact);
     NeoForge.EVENT_BUS.addListener(SmokeArrows::windBurst);
     NeoForge.EVENT_BUS.addListener(SmokeArrows::tick);
+    NeoForge.EVENT_BUS.addListener(SmokeArrows::unload);
   }
 
   /** Supplies the pack-specific usage tooltip during mod construction. */
@@ -237,13 +277,71 @@ public final class SmokeArrows {
     createCloud(level, SmokeCoordinates.impact(level, hit), load);
   }
 
+  /**
+   * Requests an 80-tick cloud at a world-space position on the server thread. Within 2.5 blocks
+   * (inclusive), renews the nearest small cloud in place and preserves any thinning.
+   *
+   * @return true on creation or renewal, false if a small cloud in range was created or renewed
+   *     less than 20 ticks ago or the level is no longer active
+   * @throws IllegalStateException if called off the server thread
+   * @throws IllegalArgumentException if the position contains a non-finite coordinate
+   */
+  public static boolean createSmallCloud(ServerLevel level, Vec3 center) {
+    var server = level.getServer();
+    if (!server.isSameThread()) throw new IllegalStateException("Expected the server thread");
+    if (server.getLevel(level.dimension()) != level) return false;
+    if (!Double.isFinite(center.x) || !Double.isFinite(center.y) || !Double.isFinite(center.z)) {
+      throw new IllegalArgumentException("Expected a finite cloud position");
+    }
+    var small = SMALL_IDS.computeIfAbsent(level, ignored -> new LongOpenHashSet());
+    if (!small.isEmpty()) {
+      var clouds = CLOUDS.get(level);
+      long now = level.getGameTime();
+      int nearest = -1;
+      double best = Double.POSITIVE_INFINITY;
+      for (int i = 0; i < clouds.size(); i++) {
+        var cloud = clouds.get(i);
+        if (!small.contains(cloud.id()) || cloud.end() <= now) continue;
+        double distance = center.distanceToSqr(cloud.center());
+        if (distance > RADIUS * RADIUS) continue;
+        long lastRequest = cloud.end() - SMALL_DURATION;
+        if (now - lastRequest < SMALL_COOLDOWN) return false;
+        if (distance < best) {
+          nearest = i;
+          best = distance;
+        }
+      }
+      if (nearest >= 0) {
+        var renewed = clouds.get(nearest).withEnd(now + SMALL_DURATION);
+        clouds.set(nearest, renewed);
+        SmokeCloudSync.announce(level, List.of(renewed));
+        return true;
+      }
+    }
+    small.add(
+        spawnCloud(
+            level,
+            center,
+            Vec3.ZERO,
+            (float) RADIUS,
+            SMALL_DURATION,
+            TACTICAL_SMOKE,
+            0,
+            SmokeDye.NONE));
+    return true;
+  }
+
   /** Creates the base cloud at a world-space position on the server thread. */
   public static void createCloud(ServerLevel level, Vec3 center) {
     createCloud(level, center, SmokeLoad.SMALL_SHORT);
   }
 
   static void createCloud(ServerLevel level, Vec3 center, SmokeLoad load) {
-    createCloud(level, center, load.radius(), load.seconds() * 20);
+    createCloud(level, center, load, SmokeDye.NONE);
+  }
+
+  static void createCloud(ServerLevel level, Vec3 center, SmokeLoad load, int tint) {
+    createCloud(level, center, load.radius(), load.seconds() * 20, true, tint);
   }
 
   /** Creates tactical smoke at a world-space position without retaining the chunk. */
@@ -253,7 +351,12 @@ public final class SmokeArrows {
 
   public static void createCloud(
       ServerLevel level, Vec3 center, float radius, int ticks, boolean playSound) {
-    spawnCloud(level, center, Vec3.ZERO, radius, ticks, TACTICAL_SMOKE, 0);
+    createCloud(level, center, radius, ticks, playSound, SmokeDye.NONE);
+  }
+
+  private static void createCloud(
+      ServerLevel level, Vec3 center, float radius, int ticks, boolean playSound, int tint) {
+    spawnCloud(level, center, Vec3.ZERO, radius, ticks, TACTICAL_SMOKE, 0, tint);
     if (playSound) {
       level.playSound(
           null,
@@ -268,7 +371,7 @@ public final class SmokeArrows {
   }
 
   static void createSignal(ServerLevel level, Vec3 center, int rgb) {
-    spawnCloud(level, center, Vec3.ZERO, 3.5F, 160, rgb & 0xffffff, 0);
+    spawnCloud(level, center, Vec3.ZERO, 3.5F, 160, rgb & 0xffffff, 0, SmokeDye.NONE);
   }
 
   static long startTrail() {
@@ -300,7 +403,14 @@ public final class SmokeArrows {
       }
     }
     return spawnCloud(
-        level, outlet.center(), outlet.direction(), radius, ticks, TACTICAL_SMOKE, trailId);
+        level,
+        outlet.center(),
+        outlet.direction(),
+        radius,
+        ticks,
+        TACTICAL_SMOKE,
+        trailId,
+        SmokeDye.NONE);
   }
 
   private static long spawnCloud(
@@ -310,7 +420,8 @@ public final class SmokeArrows {
       float radius,
       int ticks,
       int color,
-      long trailId) {
+      long trailId,
+      int tint) {
     long now = level.getGameTime();
     var cloud =
         new Cloud(
@@ -325,7 +436,8 @@ public final class SmokeArrows {
             0L,
             0.0F,
             color,
-            trailId);
+            trailId,
+            tint);
     CLOUDS.computeIfAbsent(level, ignored -> new ArrayList<>()).add(cloud);
     if (trailId == 0) SmokeCloudSync.announce(level, List.of(cloud));
     return cloud.id();
@@ -416,11 +528,25 @@ public final class SmokeArrows {
     var clouds = CLOUDS.get(level);
     long now = level.getGameTime();
     if (clouds != null) {
-      clouds.removeIf(cloud -> cloud.end() <= now);
+      var small = SMALL_IDS.get(level);
+      clouds.removeIf(
+          cloud -> {
+            if (cloud.end() > now) return false;
+            if (small != null) small.remove(cloud.id());
+            return true;
+          });
+      if (small != null && small.isEmpty()) SMALL_IDS.remove(level);
       if (clouds.isEmpty()) CLOUDS.remove(level);
     }
     if (now % 4 == 0) {
       SmokeCloudSync.sync(level, clouds == null ? List.of() : clouds, now);
+    }
+  }
+
+  private static void unload(LevelEvent.Unload event) {
+    if (event.getLevel() instanceof ServerLevel level) {
+      SMALL_IDS.remove(level);
+      CLOUDS.remove(level);
     }
   }
 

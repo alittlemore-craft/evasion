@@ -39,7 +39,7 @@ public final class SmokeCloudSync {
 
   private static void registerPayload(RegisterPayloadHandlersEvent event) {
     event
-        .registrar("7")
+        .registrar("8")
         .playToClient(
             Batch.TYPE,
             Batch.CODEC,
@@ -142,6 +142,8 @@ public final class SmokeCloudSync {
       buffer.writeVarLong(cloud.thinnedUntil());
       buffer.writeFloat(cloud.thinningFrom());
       buffer.writeInt(cloud.signalColor());
+      // The uncolored default (-1) fits in one byte, including for long generator trails.
+      buffer.writeVarInt(cloud.tint() + 1);
     }
 
     private static Cloud readCloud(FriendlyByteBuf buffer, ResourceLocation dimension) {
@@ -164,7 +166,8 @@ public final class SmokeCloudSync {
           buffer.readVarLong(),
           buffer.readFloat(),
           buffer.readInt(),
-          trailId);
+          trailId,
+          buffer.readVarInt() - 1);
     }
   }
 }

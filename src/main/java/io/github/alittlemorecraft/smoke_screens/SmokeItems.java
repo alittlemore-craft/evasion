@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -73,11 +74,13 @@ public final class SmokeItems {
   private SmokeItems() {}
 
   static void register(IEventBus modBus) {
+    if (ModList.get().isLoaded("createbigcannons")) SmallSmokeRound.register(modBus);
     ITEMS.register(modBus);
     COMPONENTS.register(modBus);
     ENTITIES.register(modBus);
     SOUNDS.register(modBus);
     modBus.addListener(SmokeItems::setupDispenser);
+    modBus.addListener(SmokeDye::registerWashing);
   }
 
   public static void useExternalBombPolicy(Predicate<ServerPlayer> authorization, Component hint) {
@@ -97,6 +100,7 @@ public final class SmokeItems {
     charge.set(LOAD.get(), SmokeLoad.SMALL_SHORT);
     output.accept(charge);
     output.accept(DISPERSER.get().getDefaultInstance());
+    if (ModList.get().isLoaded("createbigcannons")) output.accept(SmallSmokeRound.stack());
     EvasionTools.creativeItems(output);
     SmokeGenerator.creativeItems(output);
   }

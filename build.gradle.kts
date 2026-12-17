@@ -21,6 +21,7 @@ repositories {
     forRepository { maven("https://api.modrinth.com/maven") }
     filter {
       includeModule("maven.modrinth", "create")
+      includeModule("maven.modrinth", "GWp4jCJj")
       includeModule("maven.modrinth", "sable")
     }
   }
@@ -63,6 +64,7 @@ val extractCreateLibraries =
   }
 
 dependencies {
+  compileOnly("maven.modrinth:GWp4jCJj:bOiDu0LS") { isTransitive = false }
   createApi("maven.modrinth:create:UjX6dr61")
   compileOnly(files(createApi))
   compileOnly(files(fileTree(createLibraries) { include("*.jar") }).builtBy(extractCreateLibraries))
