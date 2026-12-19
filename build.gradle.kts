@@ -92,6 +92,7 @@ val metadata =
     ("mod_version" to version.toString())
 
 tasks.processResources {
+  from("publishing/modrinth/icon.png") { rename { "logo.png" } }
   inputs.properties(metadata)
   filesMatching("META-INF/neoforge.mods.toml") { expand(metadata) }
 }

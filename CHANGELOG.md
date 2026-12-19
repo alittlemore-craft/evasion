@@ -2,6 +2,10 @@
 
 [Русский](CHANGELOG.ru.md)
 
+## 0.1.0.alpha.6
+
+- The Mods screen now shows the Evasion icon.
+
 ## 0.1.0.alpha.5
 
 - Smoke Bombs now take one or more dyes in the crafting grid. New dyes blend with the existing cloud color.
