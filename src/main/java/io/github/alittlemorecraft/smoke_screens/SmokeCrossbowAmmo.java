@@ -28,7 +28,7 @@ public final class SmokeCrossbowAmmo {
   private SmokeCrossbowAmmo() {}
 
   static void register(IEventBus modBus) {
-    ATTACHMENTS.register(modBus);
+    LegacyIds.register(modBus, ATTACHMENTS);
   }
 
   static void markBolt(AbstractArrow arrow) {

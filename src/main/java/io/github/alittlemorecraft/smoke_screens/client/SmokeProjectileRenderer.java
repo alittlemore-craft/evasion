@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.alittlemorecraft.smoke_screens.EvasionTools;
 import io.github.alittlemorecraft.smoke_screens.SmokeItems;
 import io.github.alittlemorecraft.smoke_screens.SmokeScreensMod;
+import io.github.alittlemorecraft.smoke_screens.ThrownKnife;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -30,6 +31,7 @@ import org.joml.Quaternionf;
 
 @EventBusSubscriber(modid = SmokeScreensMod.ID, value = Dist.CLIENT)
 public final class SmokeProjectileRenderer {
+  private static final FlightModel POWDER = new FlightModel("revealing_powder", 0.54F);
   private static final FlightModel BOMB = new FlightModel("smoke_bomb", 0.75F);
   private static final FlightModel DISPERSER = new FlightModel("smoke_disperser", 0.54F);
   private static final FlightModel KNIFE = new FlightModel("throwing_knife", 0.56F);
@@ -44,7 +46,10 @@ public final class SmokeProjectileRenderer {
         context ->
             new FlightRenderer<>(
                 context,
-                projectile -> SmokeItems.isDisperser(projectile.getItem()) ? DISPERSER : BOMB));
+                projectile ->
+                    projectile.getItem().is(EvasionTools.POWDER.get())
+                        ? POWDER
+                        : SmokeItems.isDisperser(projectile.getItem()) ? DISPERSER : BOMB));
     event.registerEntityRenderer(
         EvasionTools.THROWN_KNIFE.get(), context -> new FlightRenderer<>(context, knife -> KNIFE));
   }
@@ -74,7 +79,7 @@ public final class SmokeProjectileRenderer {
     private FlightModel(String item, float scale) {
       this(
           ModelResourceLocation.standalone(
-              ResourceLocation.fromNamespaceAndPath("held_models", "item/smoke_screens/" + item)),
+              ResourceLocation.fromNamespaceAndPath("held_models", "item/evasion/" + item)),
           scale);
     }
 
@@ -142,6 +147,30 @@ public final class SmokeProjectileRenderer {
         int light) {
       FlightModel flight = flightModel.apply(projectile);
       var model = flight.bakedModel();
+      if (model == null && projectile instanceof ThrownKnife knife && knife.embedded()) {
+        var direction = knife.direction().normalize();
+        pose.pushPose();
+        try {
+          pose.mulPose(
+              new Quaternionf()
+                  .rotationTo(
+                      1, 1, 0, (float) direction.x, (float) direction.y, (float) direction.z));
+          pose.scale(.56F, .56F, .56F);
+          items.renderStatic(
+              knife.getItem(),
+              ItemDisplayContext.NONE,
+              light,
+              OverlayTexture.NO_OVERLAY,
+              pose,
+              buffers,
+              knife.level(),
+              knife.getId());
+        } finally {
+          pose.popPose();
+        }
+        super.render(projectile, yaw, partialTick, pose, buffers, light);
+        return;
+      }
       if (model == null) {
         fallback.render(projectile, yaw, partialTick, pose, buffers, light);
         return;
@@ -152,7 +181,15 @@ public final class SmokeProjectileRenderer {
       }
 
       flight.render(
-          model, items, projectile.getItem(), projectile.getDeltaMovement(), pose, buffers, light);
+          model,
+          items,
+          projectile.getItem(),
+          projectile instanceof ThrownKnife knife
+              ? knife.direction()
+              : projectile.getDeltaMovement(),
+          pose,
+          buffers,
+          light);
       super.render(projectile, yaw, partialTick, pose, buffers, light);
     }
 

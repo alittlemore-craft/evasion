@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 
 final class GeneratorSmokeSettings extends ScrollValueBehaviour {
-  private static final String TEXT = "block.smoke_screens.generator.settings.";
+  private static final String TEXT = "block.evasion.generator.settings.";
   private static final int DISTANCE_ROW = 0;
   static final int RADIUS_ROW = 1;
   private final FluidChamber generator;

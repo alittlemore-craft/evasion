@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "evasion:block/smoke_generator"
+    },
+    "facing=east": {
+      "model": "evasion:block/smoke_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "evasion:block/smoke_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "evasion:block/smoke_generator",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "evasion:block/smoke_generator",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "evasion:block/smoke_generator",
+      "x": 90
+    }
+  }
+}

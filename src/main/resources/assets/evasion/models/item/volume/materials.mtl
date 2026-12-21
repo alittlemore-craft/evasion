@@ -1,0 +1,109 @@
+newmtl steel
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl edge
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl spine
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl bronze
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl bronze_shade
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl bronze_light
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl collar
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl wood
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl wood_shade
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl wrap
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl pommel
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl clay_low
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl clay
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl clay_lip
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl copper
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl copper_light
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl void
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl quill_shade
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl quill
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl quill_light
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl binding
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials
+
+newmtl stem
+Ka 0 0 0
+Kd 1 1 1
+map_Kd evasion:item/thrown_materials

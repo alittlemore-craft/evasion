@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "evasion:smoke_generator_upgrade",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "CGC",
+    " P "
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "G": {
+      "item": "evasion:smoke_generator"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "evasion:advanced_smoke_generator"
+  }
+}

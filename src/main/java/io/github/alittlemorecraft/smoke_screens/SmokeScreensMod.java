@@ -5,9 +5,10 @@ import net.neoforged.fml.common.Mod;
 
 @Mod(SmokeScreensMod.ID)
 public final class SmokeScreensMod {
-  public static final String ID = "smoke_screens";
+  public static final String ID = "evasion";
 
   public SmokeScreensMod(IEventBus modBus) {
+    modBus.addListener(LegacyIds::resolveRename);
     SmokeItems.register(modBus);
     EvasionTools.register(modBus);
     SlipstepMotion.register(modBus);

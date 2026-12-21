@@ -1,0 +1,20 @@
+{
+  "deploy": {
+    "subtitle": "subtitles.evasion.deploy",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event"
+      }
+    ]
+  },
+  "thin": {
+    "subtitle": "subtitles.evasion.thin",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.deflect",
+        "type": "event"
+      }
+    ]
+  }
+}

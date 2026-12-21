@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:ender_pearl"
+  },
+  "base": {
+    "item": "evasion:blink_phial"
+  },
+  "addition": {
+    "item": "minecraft:diamond"
+  },
+  "result": {
+    "id": "evasion:blink_phial_ii"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "evasion:block/generator_coupling",
+  "textures": {
+    "particle": "#rear",
+    "rear": "evasion:block/advanced_smoke_generator_rear",
+    "trim": "evasion:block/advanced_smoke_generator_top"
+  }
+}

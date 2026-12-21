@@ -2,6 +2,18 @@
 
 [Русский](CHANGELOG.ru.md)
 
+## 0.1.0.alpha.7
+
+- The mod ID and command namespace changed from `smoke_screens` to `evasion`. Items, generators, projectiles and unlocked recipes carry over.
+- A world backup is required before updating. Rollback requires that backup and the previous mod version.
+- Added the Blink Phial to strongholds, ancient cities and trial chambers.
+- The Blink reticle shows the landing spot, warns of a fall and marks unreachable targets.
+- Aiming at a ledge lets players land on top. Blinking into open air uses the full range and preserves fall distance.
+- Two smithing upgrades increase Blink range from 16 to 20 and 24 blocks and reduce the cooldown from 16 to 14 and 12 seconds.
+- Blink is unavailable while hanging from an Endurance grappling hook. An attempt leaves the hook attached and starts no cooldown.
+- Revealing Powder dispels Invisibility and True Invisibility within 2.5 blocks, including on allies and the thrower.
+- Knives thrown straight up now fall back down. In Survival, knives stuck in blocks can be recovered for one minute. A hit on a creature consumes the knife.
+
 ## 0.1.0.alpha.6
 
 - The Mods screen now shows the Evasion icon.

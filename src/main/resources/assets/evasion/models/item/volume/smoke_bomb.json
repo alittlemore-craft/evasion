@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "evasion:models/item/volume/smoke_bomb.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "evasion:item/thrown_materials"
+  }
+}

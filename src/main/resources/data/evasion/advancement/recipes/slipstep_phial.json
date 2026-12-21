@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sugar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:sugar"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "evasion:slipstep_phial"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_sugar",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "evasion:slipstep_phial"
+    ]
+  }
+}

@@ -66,7 +66,8 @@ public final class SmokeProjectile extends ThrowableItemProjectile {
             hit instanceof BlockHitResult block
                 ? SmokeCoordinates.impact(server, block)
                 : SmokeCoordinates.world(server, collisionPoint(hit));
-        SmokeArrows.createCloud(server, center, SmokeItems.load(stack), SmokeDye.tint(stack));
+        if (stack.is(EvasionTools.POWDER.get())) RevealingPowder.burst(server, center);
+        else SmokeArrows.createCloud(server, center, SmokeItems.load(stack), SmokeDye.tint(stack));
       }
       discard();
     }

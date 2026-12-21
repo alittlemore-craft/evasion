@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "evasion:item/signal_rocket",
+    "layer1": "evasion:item/signal_rocket_band"
+  }
+}

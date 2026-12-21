@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:popped_chorus_fruit"
+  },
+  "base": {
+    "item": "evasion:blink_phial_ii"
+  },
+  "addition": {
+    "item": "minecraft:end_crystal"
+  },
+  "result": {
+    "id": "evasion:blink_phial_iii"
+  }
+}

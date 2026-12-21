@@ -1,8 +1,8 @@
 {
   "replace": false,
   "entries": [
-    "smoke_screens:slipstep_stronghold",
-    "smoke_screens:slipstep_ancient_city",
-    "smoke_screens:slipstep_trial_chambers"
+    "evasion:slipstep_stronghold",
+    "evasion:slipstep_ancient_city",
+    "evasion:slipstep_trial_chambers"
   ]
 }

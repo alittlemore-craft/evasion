@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "canister": "evasion:item/bolt_canister",
+    "particle": "#canister"
+  },
+  "elements": [
+    {
+      "from": [6.7, 2.85, 0.9],
+      "to": [8.73, 4.87, 4.6],
+      "faces": {
+        "north": {"uv": [0, 0, 4, 4], "texture": "#canister"},
+        "south": {"uv": [0, 0, 4, 4], "texture": "#canister"},
+        "east": {"uv": [0, 4, 8, 8], "texture": "#canister"},
+        "west": {"uv": [0, 4, 8, 8], "texture": "#canister"},
+        "up": {"uv": [0, 4, 8, 8], "rotation": 90, "texture": "#canister"},
+        "down": {"uv": [0, 4, 8, 8], "rotation": 90, "texture": "#canister"}
+      }
+    }
+  ]
+}

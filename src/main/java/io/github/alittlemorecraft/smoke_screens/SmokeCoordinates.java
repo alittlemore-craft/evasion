@@ -20,16 +20,21 @@ public final class SmokeCoordinates {
 
   static Vec3 impact(Level level, BlockHitResult hit) {
     // Sable also stores the face direction in the plot's local coordinates.
-    return world(level, hit.getLocation().relative(hit.getDirection(), 0.25));
+    return atBlock(level, hit.getBlockPos(), hit.getLocation().relative(hit.getDirection(), 0.25));
   }
 
   public static Vec3 world(Level level, Vec3 position) {
     return ModList.get().isLoaded("sable") ? SableProjection.world(level, position) : position;
   }
 
+  static Vec3 atBlock(Level level, BlockPos source, Vec3 point) {
+    return ModList.get().isLoaded("sable")
+        ? SableProjection.fromBlock(level, source, point)
+        : point;
+  }
+
   static @Nullable Vec3 clearOutlet(ServerLevel level, BlockPos source, Vec3 outlet) {
-    Vec3 world =
-        ModList.get().isLoaded("sable") ? SableProjection.outlet(level, source, outlet) : outlet;
+    Vec3 world = atBlock(level, source, outlet);
     BlockPos worldBlock = BlockPos.containing(world);
     if (!level.isPositionEntityTicking(worldBlock)
         || !level.getBlockState(worldBlock).getCollisionShape(level, worldBlock).isEmpty())
@@ -55,8 +60,7 @@ public final class SmokeCoordinates {
     Vec3 outlet = origin.relative(face, distance);
     Vec3 center = clearOutlet(level, source, outlet);
     if (center == null) return null;
-    Vec3 start =
-        ModList.get().isLoaded("sable") ? SableProjection.outlet(level, source, nozzle) : nozzle;
+    Vec3 start = atBlock(level, source, nozzle);
     var passage =
         new ClipContext(
             start,
@@ -73,8 +77,9 @@ public final class SmokeCoordinates {
       return dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level, position);
     }
 
-    private static Vec3 outlet(Level level, BlockPos source, Vec3 position) {
-      // An outlet at a plot edge can fall outside the owning sub-level's reservation.
+    private static Vec3 fromBlock(Level level, BlockPos source, Vec3 position) {
+      // A point beyond a block face at a plot edge can fall outside the owning sub-level's
+      // reservation.
       var ship = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, source);
       return ship == null ? position : ship.logicalPose().transformPosition(position);
     }

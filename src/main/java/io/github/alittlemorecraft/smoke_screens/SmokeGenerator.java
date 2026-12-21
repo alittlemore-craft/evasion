@@ -199,14 +199,8 @@ final class SmokeGenerator extends BaseEntityBlock {
   }
 
   static void register(IEventBus modBus) {
-    BLOCKS.register(modBus);
-    ITEMS.register(modBus);
-    COMPONENTS.register(modBus);
-    BLOCK_ENTITIES.register(modBus);
-    FLUID_TYPES.register(modBus);
-    FLUIDS.register(modBus);
-    PARTICLES.register(modBus);
-    RECIPES.register(modBus);
+    LegacyIds.register(
+        modBus, BLOCKS, ITEMS, COMPONENTS, BLOCK_ENTITIES, FLUID_TYPES, FLUIDS, PARTICLES, RECIPES);
     modBus.addListener(SmokeGenerator::registerCapabilities);
   }
 
@@ -350,7 +344,7 @@ final class SmokeGenerator extends BaseEntityBlock {
   private static void showLevel(Player player, ChamberData chamber) {
     player.displayClientMessage(
         Component.translatable(
-            "block.smoke_screens.generator.level",
+            "block.evasion.generator.level",
             chamber.tank.getFluidAmount(),
             chamber.tank.getCapacity()),
         true);
@@ -392,7 +386,7 @@ final class SmokeGenerator extends BaseEntityBlock {
     @Override
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-      tooltip.add(Component.translatable("item.smoke_screens.smoke_medium.tip", BOTTLE_VOLUME));
+      tooltip.add(Component.translatable("item.evasion.smoke_medium.tip", BOTTLE_VOLUME));
     }
   }
 
@@ -409,12 +403,12 @@ final class SmokeGenerator extends BaseEntityBlock {
       int cost = advanced ? ADVANCED_COST : BASIC_COST;
       tooltip.add(
           Component.translatable(
-              "block.smoke_screens.generator.tip", cost * (80 / EMISSION_INTERVAL), 4));
+              "block.evasion.generator.tip", cost * (80 / EMISSION_INTERVAL), 4));
       var fuel = stack.get(CONTENTS.get());
       if (fuel != null && !fuel.isEmpty()) {
         tooltip.add(
             Component.translatable(
-                "block.smoke_screens.generator.level", fuel.getAmount(), capacity(advanced)));
+                "block.evasion.generator.level", fuel.getAmount(), capacity(advanced)));
       }
     }
   }

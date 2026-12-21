@@ -855,7 +855,7 @@ public final class SmokeCloudRenderer {
 
   private static RenderType renderType() {
     return RenderType.create(
-        "smoke_screens_mist",
+        "evasion_mist",
         DefaultVertexFormat.PARTICLE,
         VertexFormat.Mode.QUADS,
         1536,

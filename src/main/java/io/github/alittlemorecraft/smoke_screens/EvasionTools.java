@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
@@ -34,6 +35,19 @@ public final class EvasionTools {
   private static final DeferredRegister<EntityType<?>> ENTITIES =
       DeferredRegister.create(Registries.ENTITY_TYPE, ID);
 
+  static final TagKey<Item> DISABLED_PHIALS =
+      TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ID, "disabled_phials"));
+  static final List<DeferredItem<BlinkPhial>> BLINK =
+      List.of(blink("blink_phial", 1), blink("blink_phial_ii", 2), blink("blink_phial_iii", 3));
+  public static final DeferredItem<Item> POWDER =
+      ITEMS.registerItem(
+          "revealing_powder", RevealingPowder::new, new Item.Properties().stacksTo(16));
+
+  private static DeferredItem<BlinkPhial> blink(String name, int rank) {
+    return ITEMS.registerItem(
+        name, properties -> new BlinkPhial(properties, rank), new Item.Properties().stacksTo(1));
+  }
+
   private static final DeferredItem<Item> SLIPSTEP =
       ITEMS.registerItem(
           "slipstep_phial", SlipstepPhial::new, new Item.Properties().durability(24));
@@ -59,11 +73,10 @@ public final class EvasionTools {
   static void register(IEventBus bus) {
     // The base compass from the old recipe is recovered when a saved stack loads.
     ITEMS.addAlias(
-        ResourceLocation.fromNamespaceAndPath(ID, "scouts_compass"),
-        ResourceLocation.withDefaultNamespace("compass"));
-    ITEMS.register(bus);
-    ENTITIES.register(bus);
+        LegacyIds.oldId("scouts_compass"), ResourceLocation.withDefaultNamespace("compass"));
+    LegacyIds.register(bus, ITEMS, ENTITIES);
     bus.addListener(EvasionTools::setup);
+    bus.addListener(BlinkPhial::registerPayloads);
   }
 
   private static void setup(FMLCommonSetupEvent event) {
@@ -72,6 +85,8 @@ public final class EvasionTools {
 
   static void creativeItems(Consumer<ItemStack> output) {
     output.accept(SLIPSTEP.toStack());
+    BLINK.forEach(item -> output.accept(item.toStack()));
+    output.accept(POWDER.toStack());
     output.accept(KNIFE.toStack());
     output.accept(SIGNAL.toStack());
   }
@@ -103,7 +118,7 @@ public final class EvasionTools {
     @Override
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-      tooltip.add(Component.translatable("item.smoke_screens.signal_rocket.tooltip"));
+      tooltip.add(Component.translatable("item.evasion.signal_rocket.tooltip"));
     }
   }
 
@@ -129,9 +144,8 @@ public final class EvasionTools {
     @Override
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-      tooltip.add(Component.translatable("item.smoke_screens.throwing_knife.tooltip"));
-      tooltip.add(
-          Component.translatable("item.smoke_screens.throwing_knife.damage", ThrownKnife.DAMAGE));
+      tooltip.add(Component.translatable("item.evasion.throwing_knife.tooltip"));
+      tooltip.add(Component.translatable("item.evasion.throwing_knife.damage", ThrownKnife.DAMAGE));
     }
   }
 }

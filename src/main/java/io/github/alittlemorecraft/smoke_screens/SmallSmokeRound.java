@@ -49,8 +49,7 @@ final class SmallSmokeRound {
   private SmallSmokeRound() {}
 
   static void register(IEventBus bus) {
-    ITEMS.register(bus);
-    ENTITIES.register(bus);
+    LegacyIds.register(bus, ITEMS, ENTITIES);
     if (FMLEnvironment.dist == Dist.CLIENT) Client.register(bus);
   }
 
@@ -95,7 +94,7 @@ final class SmallSmokeRound {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       super.appendHoverText(stack, context, tooltip, flag);
-      tooltip.add(Component.translatable("item.smoke_screens.small_smoke_round.tooltip"));
+      tooltip.add(Component.translatable("item.evasion.small_smoke_round.tooltip"));
     }
   }
 

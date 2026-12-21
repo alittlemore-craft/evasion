@@ -101,7 +101,7 @@ public final class SmokeCloudSync {
   public record Batch(ResourceLocation dimension, List<Cloud> updates)
       implements CustomPacketPayload {
     private static final Type<Batch> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath("aeroscapes_reimagine", "smoke_cloud"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(SmokeScreensMod.ID, "smoke_cloud"));
     private static final StreamCodec<RegistryFriendlyByteBuf, Batch> CODEC =
         StreamCodec.of(Batch::write, Batch::read);
 

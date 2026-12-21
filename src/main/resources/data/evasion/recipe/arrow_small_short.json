@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "smoke_arrow",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "evasion:smoke_charge",
+      "components": {
+        "evasion:load": "small_short"
+      }
+    },
+    {
+      "item": "minecraft:arrow"
+    }
+  ],
+  "result": {
+    "id": "evasion:smoke_arrow",
+    "count": 1
+  }
+}

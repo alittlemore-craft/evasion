@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -42,22 +43,21 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Server-owned sight obstruction. A mob can finish its last known path through smoke. */
 public final class SmokeArrows {
   private static final String ARROW = "smoke_arrow";
-  private static final String SMOKE = "aeroscapes_reimagine:" + ARROW;
-  private static final String ARROW_LOAD = "smoke_screens:load";
+  private static final String SMOKE = SmokeScreensMod.ID + ":" + ARROW;
+  private static final String ARROW_LOAD = "evasion:load";
   private static final DeferredRegister.Items ITEMS =
-      DeferredRegister.createItems("aeroscapes_reimagine");
+      DeferredRegister.createItems(SmokeScreensMod.ID);
   private static final DeferredItem<Ammo> ITEM = ITEMS.registerItem(ARROW, Ammo::new);
   private static final DeferredRegister<CreativeModeTab> TABS =
       DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SmokeScreensMod.ID);
-  private static Component tooltip =
-      Component.translatable("item.smoke_screens.smoke_arrow.tooltip");
+  private static Component tooltip = Component.translatable("item.evasion.smoke_arrow.tooltip");
 
   static {
     TABS.register(
         "equipment",
         () ->
             CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.smoke_screens"))
+                .title(Component.translatable("itemGroup.evasion"))
                 .icon(() -> new ItemStack(arrowItem()))
                 .displayItems((parameters, output) -> SmokeItems.creativeItems(output::accept))
                 .build());
@@ -222,9 +222,11 @@ public final class SmokeArrows {
   private SmokeArrows() {}
 
   static void registerContent(IEventBus modBus) {
+    ITEMS.addAlias(ResourceLocation.parse(LegacyIds.ARROW), ITEM.getId());
     ITEMS.register(modBus);
-    TABS.register(modBus);
+    LegacyIds.register(modBus, TABS);
     SmokeCloudSync.register(modBus);
+    NeoForge.EVENT_BUS.addListener(SmokeArrows::restoreArrow);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SmokeArrows::impact);
     NeoForge.EVENT_BUS.addListener(SmokeArrows::windBurst);
     NeoForge.EVENT_BUS.addListener(SmokeArrows::tick);
@@ -245,9 +247,21 @@ public final class SmokeArrows {
   }
 
   public static boolean isSmoke(ItemStack ammo) {
-    return isCraftedSmoke(ammo)
-        || ammo.is(Items.ARROW)
-            && ammo.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(SMOKE);
+    if (!ammo.is(Items.ARROW)) return isCraftedSmoke(ammo);
+    var data = ammo.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+    return data.contains(SMOKE) || data.contains(LegacyIds.ARROW);
+  }
+
+  private static void restoreArrow(EntityJoinLevelEvent event) {
+    if (!event.loadedFromDisk() || event.getEntity().getType() != EntityType.ARROW) return;
+    var data = event.getEntity().getPersistentData();
+    if (!data.getBoolean(LegacyIds.ARROW)) return;
+    data.putBoolean(SMOKE, true);
+    data.remove(LegacyIds.ARROW);
+    if (data.contains(LegacyIds.LOAD)) {
+      data.putString(ARROW_LOAD, data.getString(LegacyIds.LOAD));
+      data.remove(LegacyIds.LOAD);
+    }
   }
 
   public static void afterSpawn(Entity projectile, ItemStack weapon, ItemStack ammo) {

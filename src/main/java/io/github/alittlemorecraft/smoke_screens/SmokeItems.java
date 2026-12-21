@@ -68,17 +68,13 @@ public final class SmokeItems {
   static final DeferredHolder<SoundEvent, SoundEvent> DEPLOY = sound("deploy");
   static final DeferredHolder<SoundEvent, SoundEvent> THIN = sound("thin");
   private static Predicate<ServerPlayer> mayThrowBomb = player -> true;
-  private static Component bombHint =
-      Component.translatable("item.smoke_screens.smoke_bomb.tooltip");
+  private static Component bombHint = Component.translatable("item.evasion.smoke_bomb.tooltip");
 
   private SmokeItems() {}
 
   static void register(IEventBus modBus) {
     if (ModList.get().isLoaded("createbigcannons")) SmallSmokeRound.register(modBus);
-    ITEMS.register(modBus);
-    COMPONENTS.register(modBus);
-    ENTITIES.register(modBus);
-    SOUNDS.register(modBus);
+    LegacyIds.register(modBus, ITEMS, COMPONENTS, ENTITIES, SOUNDS);
     modBus.addListener(SmokeItems::setupDispenser);
     modBus.addListener(SmokeDye::registerWashing);
   }
@@ -111,8 +107,7 @@ public final class SmokeItems {
 
   static void appendStats(ItemStack stack, List<Component> tooltip) {
     SmokeLoad load = load(stack);
-    tooltip.add(
-        Component.translatable("item.smoke_screens.load.tooltip", load.radius(), load.seconds()));
+    tooltip.add(Component.translatable("item.evasion.load.tooltip", load.radius(), load.seconds()));
   }
 
   private static void setupDispenser(FMLCommonSetupEvent event) {
@@ -163,7 +158,7 @@ public final class SmokeItems {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       appendStats(stack, tooltip);
-      tooltip.add(Component.translatable("item.smoke_screens.smoke_cartridge.tooltip"));
+      tooltip.add(Component.translatable("item.evasion.smoke_cartridge.tooltip"));
     }
   }
 
@@ -182,7 +177,7 @@ public final class SmokeItems {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       appendStats(stack, tooltip);
-      tooltip.add(Component.translatable("item.smoke_screens.smoke_charge.tooltip"));
+      tooltip.add(Component.translatable("item.evasion.smoke_charge.tooltip"));
     }
   }
 
@@ -214,7 +209,7 @@ public final class SmokeItems {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       if (disperses) {
-        tooltip.add(Component.translatable("item.smoke_screens.smoke_disperser.tooltip"));
+        tooltip.add(Component.translatable("item.evasion.smoke_disperser.tooltip"));
       } else {
         tooltip.add(bombHint);
         appendStats(stack, tooltip);

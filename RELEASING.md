@@ -115,8 +115,8 @@ format Java or Gradle changes.
 
 The loader entry point lives under `src/main/java/`. Keep client-only code in
 a separate client package. Put textures and translations under
-`src/main/resources/assets/smoke_screens/`, and recipes, tags and
-loot tables under `src/main/resources/data/smoke_screens/`.
+`src/main/resources/assets/evasion/`, and recipes, tags and
+loot tables under `src/main/resources/data/evasion/`.
 Use `gradle.properties` for the supported versions and mod metadata.
 
 ## Recovery

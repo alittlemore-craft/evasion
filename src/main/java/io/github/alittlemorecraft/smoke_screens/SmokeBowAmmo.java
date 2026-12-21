@@ -31,7 +31,7 @@ public final class SmokeBowAmmo {
   private SmokeBowAmmo() {}
 
   static void register(IEventBus modBus) {
-    ATTACHMENTS.register(modBus);
+    LegacyIds.register(modBus, ATTACHMENTS);
     modBus.addListener(SmokeBowAmmo::registerPayload);
     NeoForge.EVENT_BUS.addListener(SmokeBowAmmo::updateTracking);
     NeoForge.EVENT_BUS.addListener(SmokeBowAmmo::startTracking);

@@ -1,6 +1,6 @@
 {
   "sources": [
-    { "type": "smoke_screens:nocked_smoke_bow" },
-    { "type": "smoke_screens:loaded_smoke_crossbow" }
+    { "type": "evasion:nocked_smoke_bow" },
+    { "type": "evasion:loaded_smoke_crossbow" }
   ]
 }

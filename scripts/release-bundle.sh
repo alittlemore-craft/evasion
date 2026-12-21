@@ -11,7 +11,6 @@ if ! [[ $minecraft =~ ^$core_pattern$ && $mod_id =~ ^[a-z][a-z0-9_]{1,63}$ ]]; t
   exit 1
 fi
 
-[[ $mod_id != smoke_screens ]] || mod_id=evasion
 jar_name="$mod_id-neoforge-$minecraft-$version.jar"
 notes=$(awk -v heading="## $version" '$0 == heading { found=1; next } found && /^## / { exit } found' CHANGELOG.md)
 if [[ -z ${notes//[[:space:]]/} ]]; then

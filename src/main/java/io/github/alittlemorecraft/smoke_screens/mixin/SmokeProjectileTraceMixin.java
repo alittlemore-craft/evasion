@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.alittlemorecraft.smoke_screens.SmokeCoordinates;
 import io.github.alittlemorecraft.smoke_screens.SmokeProjectile;
+import io.github.alittlemorecraft.smoke_screens.ThrownKnife;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +24,7 @@ abstract class SmokeProjectileTraceMixin {
   private static Vec3 smokeScreens$projectBlockRayEnd(
       Vec3 blockHit, @Local(argsOnly = true) Entity projectile) {
     // Keep the local block face in the result while comparing entity hits in world space.
-    return projectile instanceof SmokeProjectile
+    return projectile instanceof SmokeProjectile || projectile instanceof ThrownKnife
         ? SmokeCoordinates.world(projectile.level(), blockHit)
         : blockHit;
   }

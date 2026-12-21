@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "smoke_cartridge",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "evasion:smoke_charge",
+      "components": {
+        "evasion:load": "small_short"
+      }
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    }
+  ],
+  "result": {
+    "id": "evasion:smoke_cartridge",
+    "count": 1,
+    "components": {
+      "evasion:load": "small_short"
+    }
+  }
+}

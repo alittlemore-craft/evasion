@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "smoke_bomb",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "evasion:smoke_charge",
+      "components": {
+        "evasion:load": "small_short"
+      }
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "result": {
+    "id": "evasion:smoke_bomb",
+    "count": 1
+  }
+}

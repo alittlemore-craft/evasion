@@ -1,0 +1,44 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.alittlemorecraft.smoke_screens.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RecipeAdvancementMigrationMixin",
+    "RecipeBookMigrationMixin",
+    "SignalFireworkMixin",
+    "SmokeCannonEmitterMixin",
+    "SmokeArrowBowMixin",
+    "SmokeArrowLaunchMixin",
+    "SmokeProjectileTraceMixin",
+    "SmokeSensingMixin",
+    "SmokeMeleePursuitMixin",
+    "SmokeBowPursuitMixin",
+    "SmokeCrossbowMixin",
+    "SlipstepPlayerInputMixin"
+  ],
+  "client": [
+    "BlinkCancelMixin",
+    "BlinkReleaseMixin",
+    "BlinkItemLayerMixin",
+    "BlinkPunchyMixin",
+    "GeneratorSettingsScreenMixin",
+    "SmokeJadeOverlayMixin",
+    "SignalFireworkRenderMixin",
+    "SmokeEntityOutlineMixin",
+    "SmokeAttackIndicatorMixin",
+    "SmokeArrowInHandMixin",
+    "SmokeBowUseAccessor",
+    "SmokeFlatBowMixin",
+    "SmokeModefiteBowMixin",
+    "SmokePunchyBowMixin",
+    "SmokeCrossbowRenderMixin",
+    "SmokeBoltRenderMixin",
+    "SlipstepPlayerModelMixin",
+    "SlipstepHandMixin",
+    "SmokePunchySlipstepMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

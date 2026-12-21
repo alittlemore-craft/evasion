@@ -40,10 +40,9 @@ import org.joml.Vector3f;
 public final class SmokeBowRendering {
   private static final ModelResourceLocation HELD_ARROW =
       ModelResourceLocation.standalone(
-          ResourceLocation.parse("held_models:item/smoke_screens/smoke_arrow"));
+          ResourceLocation.parse("held_models:item/evasion/smoke_arrow"));
   private static final ModelResourceLocation FLAT_ARROW =
-      ModelResourceLocation.standalone(
-          ResourceLocation.parse("smoke_screens:item/flat/smoke_arrow"));
+      ModelResourceLocation.standalone(ResourceLocation.parse("evasion:item/flat/smoke_arrow"));
   private static final ResourceLocation BOW_SPRITE =
       ResourceLocation.withDefaultNamespace("item/bows");
   private static final ResourceLocation FLAME_SPRITE =

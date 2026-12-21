@@ -35,7 +35,7 @@ public final class SlipstepPresentation {
   public static void receive(Player recipient, Frame frame) {
     if (!(recipient.level().getEntity(frame.subject()) instanceof Player player)) return;
     if (recipient == player && player instanceof LocalPlayer local) {
-      if (subject != local || frame.phase() == 0) QUEUED.clear();
+      if (subject != local || frame.phase() == 0 || frame.phase() == -2) QUEUED.clear();
       subject = local;
       lastFrameTick = local.tickCount;
       QUEUED.addLast(frame);
@@ -78,8 +78,10 @@ public final class SlipstepPresentation {
     Frame frame = QUEUED.pollFirst();
     if (frame == null) return;
     updatePose(subject, frame);
-    subject.setPos(frame.position().x, frame.position().y, frame.position().z);
-    subject.setOnGround(frame.grounded());
+    if (frame.phase() != -2) {
+      subject.setPos(frame.position());
+      subject.setOnGround(frame.grounded());
+    }
     if (frame.phase() < 0) {
       PacketDistributor.sendToServer(new SlipstepMotion.Finished(frame.start()));
       subject = null;

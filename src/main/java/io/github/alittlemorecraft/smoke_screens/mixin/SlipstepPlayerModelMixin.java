@@ -1,5 +1,6 @@
 package io.github.alittlemorecraft.smoke_screens.mixin;
 
+import io.github.alittlemorecraft.smoke_screens.client.BlinkGesture;
 import io.github.alittlemorecraft.smoke_screens.client.SlipstepPresentation;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +24,7 @@ abstract class SlipstepPlayerModelMixin {
       float pitch,
       CallbackInfo callback) {
     if (!(entity instanceof Player player)) return;
+    BlinkGesture.pose(player, (PlayerModel<?>) (Object) this, yaw, pitch);
     float effort = SlipstepPresentation.effort(player, age - player.tickCount);
     if (effort <= 0) return;
     var model = (PlayerModel<?>) (Object) this;

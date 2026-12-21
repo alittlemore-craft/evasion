@@ -70,15 +70,29 @@ public final class SlipstepMotion {
   }
 
   static boolean begin(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+    return begin(player, hand, stack, 0);
+  }
+
+  /** Item-free movement. The caller validates talents and cooldown. Side -1 is left, +1 right. */
+  public static boolean dash(ServerPlayer player, int side) {
+    return side >= -1
+        && side <= 1
+        && player.onGround()
+        && canMove(player)
+        && begin(player, InteractionHand.MAIN_HAND, ItemStack.EMPTY, side);
+  }
+
+  private static boolean begin(
+      ServerPlayer player, InteractionHand hand, ItemStack stack, int side) {
     if (ACTIVE.containsKey(player) || !player.connection.hasChannel(Frame.TYPE)) return false;
     var level = player.serverLevel();
-    boolean backward = player.isShiftKeyDown();
+    boolean backward = side == 0 && player.isShiftKeyDown();
     Vec3 forward =
-        Vec3.directionFromRotation(0, player.getYRot())
+        Vec3.directionFromRotation(0, player.getYRot() + side * 90)
             .scale(backward ? -SlipstepRoute.PROBE_DISTANCE : SlipstepRoute.PROBE_DISTANCE);
     if (SlipstepRoute.next(level, player, forward) == null
-        || !SlipstepPhial.separateLegacyStack(player, stack)) return false;
-    var dash = new Dash(player, level, hand, stack, forward, backward);
+        || (!stack.isEmpty() && !SlipstepPhial.separateLegacyStack(player, stack))) return false;
+    var dash = new Dash(player, level, hand, stack, forward, backward, side != 0);
     ACTIVE.put(player, dash);
     Frame start = dash.frame(player, 0);
     send(player, start);
@@ -103,14 +117,16 @@ public final class SlipstepMotion {
         || !canMove(player)
         || player.hurtTime > dash.hurtTime
         || player.position().distanceToSqr(dash.last) > 0.09
-        || (dash.tick == 0 && player.getItemInHand(dash.hand) != dash.stack)) {
+        || (dash.tick == 0 && dash.usesPhial && player.getItemInHand(dash.hand) != dash.stack)) {
       finish(player, dash);
       return;
     }
 
     Vec3 before = player.position();
     boolean blocked = false;
-    for (int i = 0; i < PROBES_PER_TICK[dash.tick]; i++) {
+    int probes = PROBES_PER_TICK[dash.tick];
+    if (dash.sideways) probes = (dash.tick % 2 == 0 ? probes + 1 : probes) / 2;
+    for (int i = 0; i < probes; i++) {
       SlipstepRoute.Step step = SlipstepRoute.next(dash.level, player, dash.forward);
       if (step == null || !move(player, step)) {
         blocked = true;
@@ -119,7 +135,10 @@ public final class SlipstepMotion {
     }
 
     if (player.position().distanceToSqr(before) > 1.0E-8) {
-      if (dash.tick == 0) SlipstepPhial.useCharge(player, dash.hand, dash.stack, before);
+      if (dash.tick == 0) {
+        SmokeArrows.createCloud(dash.level, SmokeCoordinates.world(dash.level, before));
+        if (dash.usesPhial) SlipstepPhial.useCharge(player, dash.hand, dash.stack);
+      }
       player.setDeltaMovement(Vec3.ZERO);
       player.connection.resetPosition();
     }
@@ -155,6 +174,15 @@ public final class SlipstepMotion {
     notifyTrackers(player, end);
   }
 
+  static void interrupt(ServerPlayer player) {
+    Dash dash = ACTIVE.remove(player);
+    if (dash != null) {
+      Frame cancel = dash.frame(player, -2);
+      send(player, cancel);
+      notifyTrackers(player, cancel);
+    }
+  }
+
   private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
     if (event.getEntity() instanceof ServerPlayer player) ACTIVE.remove(player);
   }
@@ -183,6 +211,8 @@ public final class SlipstepMotion {
     private final ItemStack stack;
     private final Vec3 forward;
     private final boolean backward;
+    private final boolean sideways;
+    private final boolean usesPhial;
     private final long start;
     private Vec3 last;
     private int hurtTime;
@@ -196,7 +226,10 @@ public final class SlipstepMotion {
         InteractionHand hand,
         ItemStack stack,
         Vec3 forward,
-        boolean backward) {
+        boolean backward,
+        boolean sideways) {
+      this.sideways = sideways;
+      this.usesPhial = !stack.isEmpty();
       this.level = level;
       this.hand = hand;
       this.stack = stack;
