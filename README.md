@@ -4,6 +4,10 @@ Evasion lets you vanish into smoke, blink across a gap or expose an invisible op
 
 ![Magenta and cyan smoke clouds cover a riverbank](media/bombs.png)
 
+[Smoke screens in action](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/gallery/) · [Illustrated updates](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/changelog/)
+
+Hover over a [Revealing Device](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/#reveal-invisible-players) and hold **W** for its Ponder lesson. The two smoke generator lessons also require Create.
+
 ## Features
 
 - 💨 **Smoke screens.** Bombs, arrows and dispenser cartridges spread clouds that block sight. Charges trade cloud size for duration. Dyes change the color. Dispersers and wind charges thin the smoke enough for enemies to see through it.
@@ -12,9 +16,9 @@ Evasion lets you vanish into smoke, blink across a gap or expose an invisible op
 - 🗡️ **Throwing knives.** A hit costs you the knife. If it sticks in a wall, either side can recover it and throw it back.
 - 🚀 **Signal rockets.** Colored clouds mark a position from a distance without hiding name tags or blocking mob sight.
 
-| A smoke screen behind a moving airship | A powered generator on deck |
+| Smoke from the nozzle | A powered generator on deck |
 | --- | --- |
-| ![An airship leaving a trail of smoke](media/airship.png) | ![A rotating shaft powers the generator beside the hull](media/outlet.png) |
+| ![Smoke coming from the nozzle of the powered generator](media/plume.webp) | ![A rotating shaft powers the generator on a wooden deck](media/drive.webp) |
 
 ## Integrations
 
@@ -36,7 +40,7 @@ Evasion lets you vanish into smoke, blink across a gap or expose an invisible op
 
 Back up existing worlds before migrating from Smoke Screens.
 
-[Player guide](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/) · [Gallery](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/gallery/) · [Integrations](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/integrations/) · [Changelog](CHANGELOG.md)
+[Player guide](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/) · [Integrations](https://alittlemore-craft.github.io/docs/en/mods/smoke-screens/integrations/) · [Changelog](CHANGELOG.md)
 
 ## Credits
 
