@@ -87,6 +87,7 @@ public final class EvasionTools {
     output.accept(SLIPSTEP.toStack());
     BLINK.forEach(item -> output.accept(item.toStack()));
     output.accept(POWDER.toStack());
+    output.accept(RevealingDevice.ITEM.toStack());
     output.accept(KNIFE.toStack());
     output.accept(SIGNAL.toStack());
   }

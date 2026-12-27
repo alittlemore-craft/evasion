@@ -1,5 +1,6 @@
 package io.github.alittlemorecraft.smoke_screens.client;
 
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -66,6 +67,7 @@ public final class SmokeCloudRenderer {
   private static final Puff[] PUFFS = puffs();
   private static ClientLevel level;
   private static ShaderInstance mistShader;
+  private static TextureTarget sceneDepth;
 
   private SmokeCloudRenderer() {}
 
@@ -107,6 +109,10 @@ public final class SmokeCloudRenderer {
     if (current != level) {
       CLOUDS.clear();
       trailWindows = null;
+      if (sceneDepth != null) {
+        sceneDepth.destroyBuffers();
+        sceneDepth = null;
+      }
       level = current;
     }
   }
@@ -152,7 +158,27 @@ public final class SmokeCloudRenderer {
       stack.popPose();
     }
     drawTrails(vertices, stack.last(), view, forward, right, up, clouds, firstTrail, interior);
-    buffers.endBatch(MIST);
+    // Sampling the depth attachment of the draw target itself is undefined.
+    var game = Minecraft.getInstance();
+    var target = game.getMainRenderTarget();
+    if (sceneDepth == null) {
+      sceneDepth = new TextureTarget(target.width, target.height, true, Minecraft.ON_OSX);
+    } else if (sceneDepth.width != target.width || sceneDepth.height != target.height) {
+      sceneDepth.resize(target.width, target.height, Minecraft.ON_OSX);
+    }
+    if (target.isStencilEnabled()) sceneDepth.enableStencil();
+    sceneDepth.copyDepthFrom(target);
+    target.bindWrite(false);
+    mistShader.setSampler("SceneDepth", sceneDepth.getDepthTextureId());
+    var depthScale = mistShader.safeGetUniform("DepthScale");
+    depthScale.set(1.0F / GameRenderer.PROJECTION_Z_NEAR - 1.0F / game.gameRenderer.getDepthFar());
+    try {
+      buffers.endBatch(MIST);
+    } finally {
+      // The small nozzle particles use the same shader before the world depth is ready.
+      depthScale.set(0.0F);
+      mistShader.setSampler("SceneDepth", null);
+    }
   }
 
   private static List<Frame> renderFrames(RenderLevelStageEvent event, Vec3 view, float partial) {

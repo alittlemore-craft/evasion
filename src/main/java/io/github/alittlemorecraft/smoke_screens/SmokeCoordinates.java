@@ -33,10 +33,10 @@ public final class SmokeCoordinates {
         : point;
   }
 
-  static @Nullable Vec3 clearOutlet(ServerLevel level, BlockPos source, Vec3 outlet) {
+  static @Nullable Vec3 clearOutlet(Level level, BlockPos source, Vec3 outlet) {
     Vec3 world = atBlock(level, source, outlet);
     BlockPos worldBlock = BlockPos.containing(world);
-    if (!level.isPositionEntityTicking(worldBlock)
+    if (level instanceof ServerLevel server && !server.isPositionEntityTicking(worldBlock)
         || !level.getBlockState(worldBlock).getCollisionShape(level, worldBlock).isEmpty())
       return null;
     BlockPos localBlock = BlockPos.containing(outlet);
@@ -54,7 +54,7 @@ public final class SmokeCoordinates {
   record Exhaust(Vec3 nozzle, Vec3 center, Vec3 direction) {}
 
   static @Nullable Exhaust generatorExhaust(
-      ServerLevel level, BlockPos source, Direction face, double distance) {
+      Level level, BlockPos source, Direction face, double distance) {
     Vec3 origin = Vec3.atCenterOf(source);
     Vec3 nozzle = origin.relative(face, GENERATOR_NOZZLE_OFFSET);
     Vec3 outlet = origin.relative(face, distance);

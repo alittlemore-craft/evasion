@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
   java
   id("net.neoforged.moddev") version "2.0.148"
@@ -67,7 +69,9 @@ dependencies {
   compileOnly("maven.modrinth:GWp4jCJj:bOiDu0LS") { isTransitive = false }
   createApi("maven.modrinth:create:UjX6dr61")
   compileOnly(files(createApi))
-  compileOnly(files(fileTree(createLibraries) { include("*.jar") }).builtBy(extractCreateLibraries))
+  implementation(
+    files(fileTree(createLibraries) { include("*.jar") }).builtBy(extractCreateLibraries),
+  )
   sableApi("maven.modrinth:sable:fg9dTRz9")
   compileOnly(files(sableApi))
   compileOnly(files(fileTree(sableLibraries) { include("*.jar") }).builtBy(extractSableLibraries))
@@ -113,4 +117,36 @@ tasks.jar {
   isPreserveFileTimestamps = false
   isReproducibleFileOrder = true
   from("LICENSE") { into("META-INF") }
+  // Preserve Create's nested jars, including their MIT notices and JarJar identifiers.
+  from(extractCreateLibraries) { into("META-INF/jarjar") }
+  doLast {
+    ZipFile(archiveFile.get().asFile).use { jar ->
+      ZipFile(createApi.singleFile).use { create ->
+        createLibraryPaths.forEach { path ->
+          val bundled = requireNotNull(jar.getEntry(path)) { "Missing $path" }
+          val original = requireNotNull(create.getEntry(path)) { "Create no longer supplies $path" }
+          check(
+            jar
+              .getInputStream(bundled)
+              .use { it.readBytes() }
+              .contentEquals(create.getInputStream(original).use { it.readBytes() }),
+          )
+        }
+      }
+    }
+  }
 }
+
+val regression =
+  sourceSets.create("regression") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+  }
+
+val generatorSettingsTest =
+  tasks.register<JavaExec>("generatorSettingsTest") {
+    classpath = regression.runtimeClasspath
+    mainClass = "io.github.alittlemorecraft.smoke_screens.GeneratorSettingsTest"
+  }
+
+tasks.check { dependsOn(generatorSettingsTest) }

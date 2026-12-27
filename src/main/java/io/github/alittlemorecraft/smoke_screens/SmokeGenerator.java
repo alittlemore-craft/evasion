@@ -2,6 +2,7 @@ package io.github.alittlemorecraft.smoke_screens;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -73,8 +74,6 @@ final class SmokeGenerator extends BaseEntityBlock {
   private static final int EMISSION_INTERVAL = 8;
   private static final int BASIC_SMOKE_TICKS = 30 * 20;
   private static final int ADVANCED_SMOKE_TICKS = 60 * 20;
-  static final int SETTING_STEPS = 8;
-  private static final int DEFAULT_DISTANCE_STEP = 3;
   static final int EXHAUST_VECTOR_SCALE = 12;
   static final DirectionProperty FACING = BlockStateProperties.FACING;
   private static final MapCodec<SmokeGenerator> CODEC = simpleCodec(SmokeGenerator::new);
@@ -141,8 +140,7 @@ final class SmokeGenerator extends BaseEntityBlock {
                   builder
                       .persistent(SimpleFluidContent.CODEC)
                       .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
-  private static final DeferredItem<Item> BOTTLE =
-      ITEMS.registerItem("smoke_medium", MediumBottle::new);
+  static final DeferredItem<Item> BOTTLE = ITEMS.registerItem("smoke_medium", MediumBottle::new);
 
   private static final DeferredHolder<Block, Block> BASIC =
       BLOCKS.registerBlock(
@@ -154,10 +152,10 @@ final class SmokeGenerator extends BaseEntityBlock {
           "advanced_smoke_generator",
           SmokeGenerator::createBlock,
           Properties.of().strength(3.5F).noOcclusion());
-  private static final DeferredItem<BlockItem> BASIC_ITEM =
+  static final DeferredItem<BlockItem> BASIC_ITEM =
       ITEMS.registerItem(
           "smoke_generator", properties -> new GeneratorItem(BASIC.get(), properties));
-  private static final DeferredItem<BlockItem> ADVANCED_ITEM =
+  static final DeferredItem<BlockItem> ADVANCED_ITEM =
       ITEMS.registerItem(
           "advanced_smoke_generator", properties -> new GeneratorItem(ADVANCED.get(), properties));
 
@@ -202,6 +200,7 @@ final class SmokeGenerator extends BaseEntityBlock {
     LegacyIds.register(
         modBus, BLOCKS, ITEMS, COMPONENTS, BLOCK_ENTITIES, FLUID_TYPES, FLUIDS, PARTICLES, RECIPES);
     modBus.addListener(SmokeGenerator::registerCapabilities);
+    modBus.addListener(GeneratorEdit::register);
   }
 
   static void creativeItems(Consumer<ItemStack> output) {
@@ -318,7 +317,7 @@ final class SmokeGenerator extends BaseEntityBlock {
   static ItemInteractionResult fillFromBottle(
       ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand) {
     if (!isMediumBottle(stack) || !(level.getBlockEntity(pos) instanceof FluidChamber chamber)) {
-      return stack.isEmpty()
+      return stack.isEmpty() && !isMediumBottle(player.getOffhandItem())
           ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
           : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
@@ -404,6 +403,11 @@ final class SmokeGenerator extends BaseEntityBlock {
       tooltip.add(
           Component.translatable(
               "block.evasion.generator.tip", cost * (80 / EMISSION_INTERVAL), 4));
+      tooltip.add(
+          Component.translatable(
+              "block.evasion.generator.mode_tip",
+              capacity(advanced) / 2,
+              GeneratorSettings.BURST_INTERVAL / 20));
       var fuel = stack.get(CONTENTS.get());
       if (fuel != null && !fuel.isEmpty()) {
         tooltip.add(
@@ -415,13 +419,19 @@ final class SmokeGenerator extends BaseEntityBlock {
 
   interface FluidChamber {
     ChamberData data();
+
+    default boolean applySettings(GeneratorSettings settings, boolean confirmBurst) {
+      return false;
+    }
   }
 
   static final class ChamberData {
     private final FluidTank tank;
     private final boolean advanced;
-    private int distanceStep = DEFAULT_DISTANCE_STEP;
-    private int radiusStep = SETTING_STEPS;
+    private GeneratorSettings settings = GeneratorSettings.DEFAULT;
+    // Never persist this token. Replacing a block or changing its settings invalidates open drafts.
+    private UUID revision = UUID.randomUUID();
+    private long nextBurst;
     private long nextPuff;
     private long trailId;
     private long lastCloud;
@@ -437,40 +447,56 @@ final class SmokeGenerator extends BaseEntityBlock {
           };
     }
 
-    int distanceStep() {
-      return distanceStep;
+    GeneratorSettings settings() {
+      return settings;
     }
 
-    int radiusStep() {
-      return radiusStep;
+    UUID revision() {
+      return revision;
     }
 
-    int blockTenths(boolean radius, int step) {
-      return radius
-          ? 10 + Math.round(step * (advanced ? 35F : 15F) / SETTING_STEPS)
-          : 10 + step * 5;
+    boolean advanced() {
+      return advanced;
     }
 
-    boolean setSettings(boolean radius, int step) {
-      int safeStep = Mth.clamp(step, 0, SETTING_STEPS);
-      if (safeStep == (radius ? radiusStep : distanceStep)) return false;
-      if (radius) radiusStep = safeStep;
-      else distanceStep = safeStep;
-      // Leave the existing smoke in place and start the next emission at the new setting.
+    int burstCost() {
+      return tank.getCapacity() / 2;
+    }
+
+    boolean supplied() {
+      return tank.getFluidAmount() >= burstCost();
+    }
+
+    long cooldown(long now) {
+      return Math.max(0, nextBurst - now);
+    }
+
+    boolean setSettings(GeneratorSettings value) {
+      if (settings.equals(value)) return false;
+      settings = value;
+      revision = UUID.randomUUID();
       lastCloud = 0;
       return true;
     }
 
     void emitWhenReady(ServerLevel server, BlockPos pos, BlockState state) {
       long now = server.getGameTime();
-      if (now < nextPuff) return;
-      int cost = advanced ? ADVANCED_COST : BASIC_COST;
+      boolean emergency = settings.emergency();
+      if (now < (emergency ? nextBurst : nextPuff)) return;
+      int cost = emergency ? burstCost() : advanced ? ADVANCED_COST : BASIC_COST;
       if (tank.getFluidAmount() < cost) return;
       var facing = state.getValue(FACING);
       var exhaust =
-          SmokeCoordinates.generatorExhaust(
-              server, pos, facing, blockTenths(false, distanceStep) / 10.0);
+          SmokeCoordinates.generatorExhaust(server, pos, facing, settings.distanceTenths() / 10.0);
       if (exhaust == null) return;
+      float radius = settings.radiusTenths(advanced) / 10F;
+      if (emergency) {
+        nextBurst = now + GeneratorSettings.BURST_INTERVAL;
+        tank.drain(cost, FluidAction.EXECUTE);
+        SmokeArrows.createCloud(
+            server, exhaust.center(), radius, SmokeLoad.LARGE_SHORT.seconds() * 20);
+        return;
+      }
       if (trailId == 0 || now > nextPuff) {
         trailId = SmokeArrows.startTrail();
         lastCloud = 0;
@@ -481,7 +507,7 @@ final class SmokeGenerator extends BaseEntityBlock {
           SmokeArrows.emitExhaust(
               server,
               exhaust,
-              blockTenths(true, radiusStep) / 10F,
+              radius,
               advanced ? ADVANCED_SMOKE_TICKS : BASIC_SMOKE_TICKS,
               trailId,
               lastCloud);
@@ -502,19 +528,31 @@ final class SmokeGenerator extends BaseEntityBlock {
     void save(CompoundTag tag, HolderLookup.Provider registries) {
       tag.put("Tank", tank.writeToNBT(registries, new CompoundTag()));
       tag.putLong("NextPuff", nextPuff);
-      tag.putInt("ExhaustDistanceStep", distanceStep);
-      tag.putInt("SmokeRadiusStep", radiusStep);
+      tag.putLong("NextBurst", nextBurst);
+      tag.putBoolean("Emergency", settings.emergency());
+      tag.putInt("ExhaustDistanceStep", settings.distance());
+      tag.putInt("SmokeRadiusStep", settings.radius());
     }
 
     void load(CompoundTag tag, HolderLookup.Provider registries) {
       tank.readFromNBT(registries, tag.getCompound("Tank"));
       nextPuff = tag.getLong("NextPuff");
-      setSettings(false, savedStep(tag, "ExhaustDistanceStep", DEFAULT_DISTANCE_STEP));
-      setSettings(true, savedStep(tag, "SmokeRadiusStep", SETTING_STEPS));
+      nextBurst = tag.getLong("NextBurst");
+      settings =
+          new GeneratorSettings(
+              savedStep(tag, "ExhaustDistanceStep", GeneratorSettings.DEFAULT.distance()),
+              savedStep(tag, "SmokeRadiusStep", GeneratorSettings.DEFAULT.radius()),
+              tag.getBoolean("Emergency"));
+    }
+
+    void readRevision(CompoundTag tag) {
+      if (tag.hasUUID("SettingsRevision")) revision = tag.getUUID("SettingsRevision");
     }
 
     private static int savedStep(CompoundTag tag, String key, int defaultStep) {
-      return tag.contains(key, Tag.TAG_INT) ? tag.getInt(key) : defaultStep;
+      return tag.contains(key, Tag.TAG_INT)
+          ? Mth.clamp(tag.getInt(key), 0, GeneratorSettings.STEPS)
+          : defaultStep;
     }
 
     void collectContents(DataComponentMap.Builder components) {

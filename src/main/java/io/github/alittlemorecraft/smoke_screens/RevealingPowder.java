@@ -41,14 +41,22 @@ final class RevealingPowder extends Item {
     return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
   }
 
-  static void burst(ServerLevel level, Vec3 point) {
+  static boolean dispel(LivingEntity target) {
+    boolean removed =
+        target.hasEffect(MobEffects.INVISIBILITY) && target.removeEffect(MobEffects.INVISIBILITY);
     var trueInvisibility = BuiltInRegistries.MOB_EFFECT.getHolder(TRUE_INVISIBILITY);
+    return (trueInvisibility.isPresent()
+            && target.hasEffect(trueInvisibility.get())
+            && target.removeEffect(trueInvisibility.get()))
+        || removed;
+  }
+
+  static void burst(ServerLevel level, Vec3 point) {
     for (var target :
         level.getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(RADIUS))) {
       if (target.isSpectator() || target.getBoundingBox().distanceToSqr(point) > RADIUS * RADIUS)
         continue;
-      target.removeEffect(MobEffects.INVISIBILITY);
-      trueInvisibility.ifPresent(target::removeEffect);
+      dispel(target);
     }
     level.sendParticles(ParticleTypes.GLOW, point.x, point.y, point.z, 100, .95, .85, .95, .04);
     level.playSound(

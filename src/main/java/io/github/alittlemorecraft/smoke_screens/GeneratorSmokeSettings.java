@@ -21,11 +21,14 @@ import net.neoforged.neoforge.common.Tags;
 final class GeneratorSmokeSettings extends ScrollValueBehaviour {
   private static final String TEXT = "block.evasion.generator.settings.";
   private static final int DISTANCE_ROW = 0;
-  static final int RADIUS_ROW = 1;
+  private static final int RADIUS_ROW = 1;
   private final FluidChamber generator;
 
   <T extends SmartBlockEntity & FluidChamber> GeneratorSmokeSettings(T generator) {
-    super(Component.translatable(TEXT + "label"), generator, new TopControl());
+    super(
+        Component.translatable(TEXT + "inspect", Component.keybind("key.use")),
+        generator,
+        new TopControl());
     this.generator = generator;
   }
 
@@ -35,35 +38,34 @@ final class GeneratorSmokeSettings extends ScrollValueBehaviour {
     return new ValueSettingsBoard(
         Component.translatable(
             TEXT + "current",
-            blocks(data.blockTenths(false, data.distanceStep())),
-            blocks(data.blockTenths(true, data.radiusStep()))),
-        SmokeGenerator.SETTING_STEPS,
+            blocks(data.settings().distanceTenths()),
+            blocks(data.settings().radiusTenths(data.advanced()))),
+        GeneratorSettings.STEPS,
         2,
         List.of(Component.translatable(TEXT + "distance"), Component.translatable(TEXT + "radius")),
         new GeneratorSettingsFormatter(
-            data.distanceStep(),
-            data.radiusStep(),
-            setting -> blocks(data.blockTenths(setting.row() == RADIUS_ROW, setting.value()))));
+            blockEntity,
+            setting ->
+                blocks(
+                    setting.row() == RADIUS_ROW
+                        ? data.settings().withRadius(setting.value()).radiusTenths(data.advanced())
+                        : data.settings().withDistance(setting.value()).distanceTenths())));
   }
 
   @Override
   public ValueSettings getValueSettings() {
-    return new ValueSettings(DISTANCE_ROW, generator.data().distanceStep());
+    return new ValueSettings(DISTANCE_ROW, generator.data().settings().distance());
   }
 
   @Override
   public void setValueSettings(Player player, ValueSettings setting, boolean ctrlDown) {
-    if ((setting.row() == DISTANCE_ROW || setting.row() == RADIUS_ROW)
-        && generator.data().setSettings(setting.row() == RADIUS_ROW, setting.value())) {
-      blockEntity.notifyUpdate();
-      playFeedbackSound(this);
-    }
+    // Only a complete GeneratorEdit can confirm a potentially costly shot.
   }
 
   @Override
   public String formatValue() {
     ChamberData data = generator.data();
-    return blocks(data.blockTenths(false, data.distanceStep())).getString();
+    return blocks(data.settings().distanceTenths()).getString();
   }
 
   @Override
@@ -82,7 +84,7 @@ final class GeneratorSmokeSettings extends ScrollValueBehaviour {
     SmokeGenerator.inspect(getWorld(), getPos(), player);
   }
 
-  private static MutableComponent blocks(int tenths) {
+  static MutableComponent blocks(int tenths) {
     return tenths % 10 == 0
         ? Component.translatable(TEXT + "whole_blocks", tenths / 10)
         : Component.translatable(TEXT + "fractional_blocks", tenths / 10, tenths % 10);

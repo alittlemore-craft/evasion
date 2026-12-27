@@ -3,6 +3,8 @@
 #moj_import <fog.glsl>
 
 uniform sampler2D Sampler0;
+uniform sampler2D SceneDepth;
+uniform float DepthScale;
 uniform vec4 ColorModulator;
 uniform float FogStart;
 uniform float FogEnd;
@@ -32,6 +34,13 @@ void main() {
         mist *= texture(Sampler0, texCoord0 - vec2(2.0, 0.0));
     } else {
         mist *= texture(Sampler0, texCoord0);
+    }
+    if (DepthScale > 0.0) {
+        float surface = texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r;
+        // The depth buffer is linear in reciprocal distance. Fade over one block of clearance.
+        float distanceToSmoke = 1.0 / gl_FragCoord.w;
+        float depthGap = (surface - gl_FragCoord.z) * DepthScale;
+        mist.a *= smoothstep(0.0, 1.0, depthGap * distanceToSmoke * (distanceToSmoke + 1.0));
     }
     fragColor = linear_fog(mist, vertexDistance, FogStart, FogEnd, FogColor);
 }

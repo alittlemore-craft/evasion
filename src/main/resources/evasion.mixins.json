@@ -18,6 +18,7 @@
     "SlipstepPlayerInputMixin"
   ],
   "client": [
+    "PonderTooltipThreadMixin",
     "BlinkCancelMixin",
     "BlinkReleaseMixin",
     "BlinkItemLayerMixin",

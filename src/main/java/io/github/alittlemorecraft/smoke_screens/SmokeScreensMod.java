@@ -10,6 +10,7 @@ public final class SmokeScreensMod {
   public SmokeScreensMod(IEventBus modBus) {
     modBus.addListener(LegacyIds::resolveRename);
     SmokeItems.register(modBus);
+    RevealingDevice.register(modBus);
     EvasionTools.register(modBus);
     SlipstepMotion.register(modBus);
     SmokeGenerator.register(modBus);

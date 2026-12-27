@@ -4,20 +4,18 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehavio
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import java.util.function.Function;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 public final class GeneratorSettingsFormatter extends ValueSettingsFormatter {
-  private final int distanceStep;
-  private final int radiusStep;
+  private final BlockEntity target;
 
   GeneratorSettingsFormatter(
-      int distanceStep, int radiusStep, Function<ValueSettings, MutableComponent> formatter) {
+      BlockEntity target, Function<ValueSettings, MutableComponent> formatter) {
     super(formatter);
-    this.distanceStep = distanceStep;
-    this.radiusStep = radiusStep;
+    this.target = target;
   }
 
-  public ValueSettings savedSetting(int row) {
-    return new ValueSettings(
-        row, row == GeneratorSmokeSettings.RADIUS_ROW ? radiusStep : distanceStep);
+  public BlockEntity target() {
+    return target;
   }
 }

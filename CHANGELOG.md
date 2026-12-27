@@ -2,6 +2,17 @@
 
 [Русский](CHANGELOG.ru.md)
 
+## 0.1.0.alpha.8
+
+- Smoke fades where it meets blocks, removing sharp lines across generator casings and the ground.
+- Searching recipes during a resource reload no longer draws the Ponder key prompt in the background.
+- The Revealing Device has a light brass casing with four turquoise lenses. Its lid seam and the trim on both smoke generators no longer flicker.
+- Ponder shows how to detect invisible players with Revealing Powder and the Revealing Device. With Create, it also shows how to run both smoke generators.
+- The Revealing Device spends one dose of Revealing Powder when it detects an invisible player. For 10 seconds it dispels Invisibility and True Invisibility on all players within six blocks, even through walls and decks.
+- Smoke generators now save distance, radius and mode together. Cancel discards all edits.
+- With an empty main hand, a bottle of smoke medium in the off hand now refills the generator.
+- Emergency mode releases a large cloud every 10 seconds while the shaft turns and the outlet is clear. Each burst costs 500 mB of smoke medium or 4,000 mB for an advanced generator.
+
 ## 0.1.0.alpha.7
 
 - The mod ID and command namespace changed from `smoke_screens` to `evasion`. Items, generators, projectiles and unlocked recipes carry over.

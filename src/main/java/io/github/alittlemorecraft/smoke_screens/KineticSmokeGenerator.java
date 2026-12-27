@@ -140,6 +140,7 @@ final class KineticSmokeGenerator extends KineticBlock implements EntityBlock {
     private static final float ADVANCED_STRESS = 4.0F;
 
     private final ChamberData data;
+    private boolean reportedSupply;
 
     private Chamber(BlockPos pos, BlockState state) {
       super(SmokeGenerator.chamberType(), pos, state);
@@ -167,21 +168,52 @@ final class KineticSmokeGenerator extends KineticBlock implements EntityBlock {
     @Override
     public void tick() {
       super.tick();
-      if (level instanceof ServerLevel server && getSpeed() != 0) {
-        data.emitWhenReady(server, getBlockPos(), getBlockState());
+      if (level instanceof ServerLevel server) {
+        if (getSpeed() != 0) {
+          long before = data.cooldown(server.getGameTime());
+          data.emitWhenReady(server, getBlockPos(), getBlockState());
+          if (before == 0 && data.cooldown(server.getGameTime()) > 0) sendData();
+        }
+        // Only crossing the half-tank threshold changes the confirmation prompt.
+        if (reportedSupply != data.supplied()) {
+          reportedSupply = data.supplied();
+          sendData();
+        }
       }
+    }
+
+    @Override
+    public boolean applySettings(GeneratorSettings settings, boolean confirmBurst) {
+      if (!(level instanceof ServerLevel server)) return false;
+      boolean fire =
+          settings.emergency()
+              && getSpeed() != 0
+              && data.supplied()
+              && data.cooldown(server.getGameTime()) == 0
+              && SmokeCoordinates.generatorExhaust(
+                      server,
+                      getBlockPos(),
+                      getBlockState().getValue(FACING),
+                      settings.distanceTenths() / 10.0)
+                  != null;
+      if (fire != confirmBurst || !data.setSettings(settings)) return false;
+      if (fire) data.emitWhenReady(server, getBlockPos(), getBlockState());
+      notifyUpdate();
+      return true;
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
       super.write(tag, registries, clientPacket);
       data.save(tag, registries);
+      if (clientPacket) tag.putUUID("SettingsRevision", data.revision());
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
       super.read(tag, registries, clientPacket);
       data.load(tag, registries);
+      if (clientPacket) data.readRevision(tag);
     }
 
     @Override

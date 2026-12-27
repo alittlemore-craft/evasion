@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_revealing_powder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "evasion:revealing_powder"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "evasion:revealing_device"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_revealing_powder",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "evasion:revealing_device"
+    ]
+  }
+}
